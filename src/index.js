@@ -23,7 +23,6 @@ async function start() {
     const { state, saveCreds } = await useMultiFileAuthState(cfg.sessionDir);
     const sock = makeWASocket({
       auth: state,
-      autoConnect: false,
       logger: pino({ level: process.env.LOG_LEVEL || 'warn' }),
       printQRInTerminal: false,
       markOnlineOnConnect: false,
@@ -106,9 +105,6 @@ Keep your session files private. This ID is a reference label, not your login cr
         }
       }
     });
-
-    // Attach every event listener before opening the WhatsApp transport.
-    await sock.connect();
   } finally {
     starting = false;
   }
