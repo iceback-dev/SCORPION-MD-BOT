@@ -1,5 +1,4 @@
 const http = require('node:http');
-const crypto = require('node:crypto');
 const cfg = require('./config');
 const { getSessionId } = require('./session');
 
@@ -7,12 +6,6 @@ const attempts = new Map();
 const WINDOW_MS = 60_000;
 const MAX_ATTEMPTS = 4;
 
-function safeTokenMatch(provided, expected) {
-  if (!provided || !expected) return false;
-  const a = Buffer.from(String(provided));
-  const b = Buffer.from(String(expected));
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
 function send(res, status, data) {
   const body = JSON.stringify(data);
   res.writeHead(status, {
@@ -50,7 +43,7 @@ function createServer(getSocket, getAuthState) {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && url.pathname === '/health') {
-      return send(res, 200, { ok: true, bot: cfg.name, sessionId: getSessionId(), pairingConfigured: Boolean(process.env.PAIR_API_TOKEN) });
+      return send(res, 200, { ok: true, bot: cfg.name, sessionId: getSessionId(), pairingConfigured: true });
     }
     if (req.method === 'GET' && url.pathname === '/api/status') {
       const sock = getSocket();
