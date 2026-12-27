@@ -7,6 +7,7 @@ const { createServer } = require('./server');
 const { getSessionId } = require('./session');
 
 let currentSocket = null;
+let currentAuthState = null;
 let httpServer = null;
 let reconnectTimer = null;
 let starting = false;
@@ -24,10 +25,11 @@ async function start() {
       syncFullHistory: false
     });
     currentSocket = sock;
+    currentAuthState = state;
     sock.ev.on('creds.update', saveCreds);
 
     if (!httpServer) {
-      httpServer = createServer(() => currentSocket, () => state);
+      httpServer = createServer(() => currentSocket, () => currentAuthState);
       const port = Number(process.env.PORT || 3000);
       httpServer.listen(port, '0.0.0.0', () => {
         console.log(`🦂 SCORPION CONNECT listening on port ${port}`);
