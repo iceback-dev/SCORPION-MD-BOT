@@ -11,6 +11,8 @@ let currentAuthState = null;
 let httpServer = null;
 let reconnectTimer = null;
 let starting = false;
+let pairingReady = false;
+let sessionNoticeSent = false;
 
 async function start() {
   if (starting) return;
@@ -29,7 +31,7 @@ async function start() {
     sock.ev.on('creds.update', saveCreds);
 
     if (!httpServer) {
-      httpServer = createServer(() => currentSocket, () => currentAuthState);
+      httpServer = createServer(() => currentSocket, () => currentAuthState, () => pairingReady);
       const port = Number(process.env.PORT || 3000);
       httpServer.listen(port, '0.0.0.0', () => {
         console.log(`🦂 SCORPION CONNECT listening on port ${port}`);
@@ -37,12 +39,33 @@ async function start() {
       });
     }
 
-    sock.ev.on('connection.update', update => {
-      if (update.qr) qrcode.generate(update.qr, { small: true });
+    sock.ev.on('connection.update', async update => {
+      if (update.qr) {
+        pairingReady = true;
+        qrcode.generate(update.qr, { small: true });
+      }
       if (update.connection === 'open') {
+        pairingReady = false;
         console.log(`🦂 ${cfg.name} connected. Session: ${getSessionId()}`);
+        if (!sessionNoticeSent && sock.user?.id) {
+          try {
+            await sock.sendMessage(sock.user.id, { text: `🦂 SCORPION MD BOT
+
+✅ WhatsApp linked successfully.
+🔐 Session ID: ${getSessionId()}
+
+👑 Owner: ${cfg.owner}
+⚙️ Powered by PJAX-TECHNOLOGY
+
+Keep your session files private. This ID is a reference label, not your login credentials.` });
+            sessionNoticeSent = true;
+          } catch (error) {
+            console.error('[session notice] Could not send session ID:', error?.message || 'unknown error');
+          }
+        }
       }
       if (update.connection === 'close') {
+        pairingReady = false;
         const code = update.lastDisconnect?.error?.output?.statusCode;
         currentSocket = null;
         if (code === DisconnectReason.loggedOut) {
