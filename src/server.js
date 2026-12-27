@@ -46,7 +46,7 @@ function limited(ip) {
   entry.count += 1;
   return entry.count > MAX_ATTEMPTS;
 }
-function createServer(getSocket) {
+function createServer(getSocket, getAuthState) {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && url.pathname === '/health') {
@@ -54,7 +54,7 @@ function createServer(getSocket) {
     }
     if (req.method === 'GET' && url.pathname === '/api/status') {
       const sock = getSocket();
-      return send(res, 200, { ok: true, bot: cfg.name, owner: cfg.owner, sessionId: getSessionId(), connected: Boolean(sock?.user), registered: Boolean(sock?.authState?.creds?.registered) });
+      return send(res, 200, { ok: true, bot: cfg.name, owner: cfg.owner, sessionId: getSessionId(), connected: Boolean(sock?.user), registered: Boolean(getAuthState()?.creds?.registered) });
     }
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
@@ -75,7 +75,7 @@ function createServer(getSocket) {
       }
       const sock = getSocket();
       if (!sock) return send(res, 503, { ok: false, error: 'WhatsApp socket is starting. Try again shortly.' });
-      if (sock.authState?.creds?.registered) return send(res, 409, { ok: false, error: 'This session is already linked. Do not create a second pairing.' });
+      if (getAuthState()?.creds?.registered) return send(res, 409, { ok: false, error: 'This session is already linked. Do not create a second pairing.' });
       try {
         const code = await sock.requestPairingCode(phone);
         return send(res, 200, { ok: true, code, sessionId: getSessionId(), message: 'Enter this code in WhatsApp Linked Devices on the account you control. Never share it.' });
