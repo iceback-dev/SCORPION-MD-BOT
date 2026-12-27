@@ -124,7 +124,7 @@ Keep your session files private. This ID is a reference label, not your login cr
           catch (sendError) { console.error('[command reply failed]', sendError?.message || sendError); }
         }
       }
-    });;
+    });
   } finally {
     starting = false;
   }
