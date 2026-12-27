@@ -5,16 +5,26 @@
 
 [![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://www.heroku.com/deploy?template=https://github.com/iceback-dev/SCORPION-MD-BOT)
 
+## Live SCORPION CONNECT portal
+
+**Pair Now:** https://scorpionbot-64d060c884a5.herokuapp.com/
+
+**Fork this repository:** https://github.com/iceback-dev/SCORPION-MD-BOT/fork
+
+**Deploy your own Heroku app:** https://www.heroku.com/deploy?template=https://github.com/iceback-dev/SCORPION-MD-BOT
+
+Each person should deploy a separate Heroku app and pair only their own/authorized WhatsApp account. The live portal link above is the current shared deployment, not a personal app URL.
+
 ## Heroku deployment
 1. Open the Heroku deploy button above.
 2. Sign in to Heroku and choose an app name.
 3. Review the configured environment values and click Deploy.
 4. When the build finishes, open the app URL to reach SCORPION CONNECT.
-5. Enter one of the owner WhatsApp numbers and request a pairing code.
+5. Open your own deployed app URL and tap **Pair Now**. Enter an authorized number and request a pairing code.
 6. On the phone for that account, open WhatsApp > Linked Devices > Link a device > Link with phone number, then enter the code.
 7. Keep the app's web dyno running. Open the app URL again whenever you need the portal.
 
-No PAIR_API_TOKEN is required. Pairing is restricted to OWNER_NUMBERS and rate-limited by IP. Do not share pairing codes or session files.
+No PAIR_API_TOKEN is required. Pairing is restricted to OWNER_NUMBERS and rate-limited by IP. A session reference is not an authentication credential. Never paste or share WhatsApp auth files, credential strings, QR codes, or pairing codes.
 
 ## Heroku configuration
 - OWNER_NUMBERS=263717305132,263788848481
