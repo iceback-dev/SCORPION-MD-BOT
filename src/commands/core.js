@@ -116,8 +116,6 @@ add('shortlink', 'Shorten a public URL', async c => {
   let u;
   try { u = new URL(value); } catch { return reply(c, 'Usage: ' + cfg.prefix + 'shortlink https://example.com'); }
   if (!['http:', 'https:'].includes(u.protocol)) return reply(c, 'Only HTTP and HTTPS links are supported.');
-  const data = await getJson('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(u.toString())).catch(async () => null);
-  if (typeof data === 'string') return reply(c, 'Short link: ' + data);
   const r = await fetch('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(u.toString()), { signal: AbortSignal.timeout(12000) });
   const short = (await r.text()).trim();
   if (!r.ok || !short.startsWith('https://')) return reply(c, 'Short-link service is temporarily unavailable.');
