@@ -1,6 +1,6 @@
 const cfg=require('../config');const {sendMenu,menuText}=require('../menu');const commands={};
 function add(name,description,handler,ownerOnly=false){commands[name]={description,handler,ownerOnly};}
-add('menu','Show SCORPION menu',async c=>sendMenu(c.sock,c.jid,c.msg));
+add('menu','Show SCORPION menu',async c=>sendMenu(c.sock,c.jid,c.msg));\nadd('tagmenu','Show the tagged SCORPION command menu',async c=>sendMenu(c.sock,c.jid,c.msg));\nadd('fullmenu','Show the complete registered command menu',async c=>sendMenu(c.sock,c.jid,c.msg));
 add('help','Show command help',async c=>{const x=commands[(c.args[0]||'').toLowerCase()];await c.sock.sendMessage(c.jid,{text:x?`${cfg.prefix}${c.args[0]} — ${x.description}`:menuText()},{quoted:c.msg});});
 add('ping','Check response time',async c=>c.sock.sendMessage(c.jid,{text:`🦂 Pong: ${Date.now()-c.start} ms`},{quoted:c.msg}));
 add('alive','Show bot status',async c=>c.sock.sendMessage(c.jid,{text:`🦂 ${cfg.name} is active.\\nOwner: ${cfg.owner}\\nUptime: ${Math.floor(process.uptime())} seconds`},{quoted:c.msg}));
