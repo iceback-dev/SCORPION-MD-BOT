@@ -18,10 +18,6 @@
       "description": "Command prefix",
       "value": "."
     },
-    "PAIR_API_TOKEN": {
-      "description": "Private random secret, at least 32 characters. Set privately in Heroku.",
-      "required": true
-    },
     "SESSION_DIR": {
       "description": "Persistent session directory if provided by your storage setup",
       "value": "/data/scorpion-session"
