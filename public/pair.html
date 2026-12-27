@@ -20,7 +20,7 @@ footer{text-align:center;color:#7890ae;font-size:11px;margin-top:22px}
 <label for="phone">Owner WhatsApp number (international format)</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="2637XXXXXXXX">
 <button id="submit">GENERATE PAIRING CODE</button>
 <div class="result" id="result"><div class="status" id="message"></div><div class="code" id="code"></div><div class="status" id="session"></div></div>
-<p class="note">Only the configured bot owner numbers are accepted. Use this page only to link a WhatsApp account you own. Keep the pairing code private. This page does not store your token or phone number.</p>
+<p class="note">Only the configured owner numbers are accepted. Use this page only to link a WhatsApp account you own. Keep the pairing code private.</p>
 <footer>SCORPION MD BOT · Secure linking portal</footer>
 </main>
 <script>
@@ -29,7 +29,7 @@ $('submit').addEventListener('click',async()=>{
  const token=$('token').value.trim(),phone=$('phone').value.replace(/\D/g,'');
  $('submit').disabled=true;$('submit').textContent='REQUESTING…';$('result').style.display='block';$('code').textContent='';$('message').textContent='Contacting SCORPION securely…';
  try{
-  const r=await fetch('/api/pair',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify({phone})});
+  const r=await fetch('/api/pair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({phone})});
   const d=await r.json();
   if(!r.ok||!d.ok)throw new Error(d.error||'Pairing request failed');
   $('message').textContent=d.message;$('code').textContent=d.code;$('session').textContent='Session: '+d.sessionId;
