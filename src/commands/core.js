@@ -45,7 +45,7 @@ for (const name of ['tagall', 'hidetag']) add(name, 'Mention group participants'
 });
 add('pair', 'Open the protected SCORPION pairing portal', async c => {
   const base = process.env.PUBLIC_BASE_URL || 'the deployed SCORPION web address';
-  return c.sock.sendMessage(c.jid, { text: `🦂 SCORPION CONNECT\nOpen: ${base}\nOnly the configured owner numbers can pair. Keep your private pairing token and generated code secret.` }, { quoted: c.msg });
+  return c.sock.sendMessage(c.jid, { text: `🦂 SCORPION CONNECT\nOpen: ${base}\nOnly the configured owner numbers can pair. Keep your generated pairing code private.` }, { quoted: c.msg });
 }, true);
 add('restart', 'Restart the bot process', async c => {
   await c.sock.sendMessage(c.jid, { text: '♻️ Restarting SCORPION…' }, { quoted: c.msg });
