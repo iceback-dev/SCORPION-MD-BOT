@@ -26,8 +26,8 @@ footer{text-align:center;color:#7890ae;font-size:11px;margin-top:22px}
 <script>
 const $=id=>document.getElementById(id);
 $('submit').addEventListener('click',async()=>{
- const token=$('token').value.trim(),phone=$('phone').value.replace(/\D/g,'');
- $('submit').disabled=true;$('submit').textContent='REQUESTING…';$('result').style.display='block';$('code').textContent='';$('message').textContent='Contacting SCORPION securely…';
+ const phone=$('phone').value.replace(/\D/g,'');
+ $('submit').disabled=true;$('submit').textContent='REQUESTING…';$('result').style.display='block';$('code').textContent='';$('message').textContent='Contacting SCORPION…';
  try{
   const r=await fetch('/api/pair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({phone})});
   const d=await r.json();
