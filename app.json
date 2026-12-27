@@ -1,0 +1,13 @@
+{
+  "name":"scorpion-md-bot",
+  "description":"SCORPION MD BOT by ICEBACK MASTER TECH",
+  "repository":"https://github.com/iceback-dev/SCORPION-MD-BOT",
+  "keywords":["whatsapp","baileys","bot","scorpion"],
+  "env":{
+    "OWNER_NUMBERS":{"description":"Comma-separated owner WhatsApp numbers","value":"263717305132,263788848481"},
+    "PREFIX":{"description":"Command prefix","value":"."},
+    "BOT_IMAGE_URL":{"description":"Menu image URL","value":"https://files.catbox.moe/lgp3fz.png"},
+    "BOT_SONG_URL":{"description":"Menu audio URL","value":"https://files.catbox.moe/sxnp0p.mp3"}
+  },
+  "formation":{"worker":{"quantity":1,"size":"basic"}}
+}
