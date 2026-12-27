@@ -84,7 +84,7 @@ add('time', 'Show current Zimbabwe time', async c => reply(c, new Intl.DateTimeF
 add('date', 'Show today’s date in Zimbabwe', async c => reply(c, new Intl.DateTimeFormat('en-ZW', { dateStyle: 'full', timeZone: cfg.timezone }).format(new Date())));
 add('owner', 'Send the PJAX owner contact card', async c => {
   const n = cfg.ownerNumbers[0];
-  const vcard = 'BEGIN:VCARD\nVERSION:3.0\nFN:PJAX\nORG:ICEBACK MASTER TECH;PJAX-TECHNOLOGY\nTEL;type=CELL;type=VOICE;waid=' + n + ':+ ' + n + '\nEND:VCARD';
+  const vcard = 'BEGIN:VCARD\nVERSION:3.0\nFN:PJAX\nORG:ICEBACK MASTER TECH;PJAX-TECHNOLOGY\nTEL;type=CELL;type=VOICE;waid=' + n + ':+' + n + '\nEND:VCARD';
   await c.sock.sendMessage(c.jid, { contacts: { displayName: 'PJAX', contacts: [{ displayName: 'PJAX', vcard }] } }, { quoted: c.msg });
 });
 add('botinfo', 'Show bot identity', async c => {
