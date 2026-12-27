@@ -30,6 +30,8 @@ async function start() {
     });
     currentSocket = sock;
     currentAuthState = state;
+    pairingReady = !state.creds?.registered;
+    console.log('🦂 WhatsApp socket created; registered:', Boolean(state.creds?.registered));
     sock.ev.on('creds.update', saveCreds);
 
     if (!httpServer) {
@@ -43,7 +45,8 @@ async function start() {
 
     sock.ev.on('connection.update', async update => {
       if (update.qr) {
-        pairingReady = true;
+        pairingReady = !state.creds?.registered;
+        console.log('🦂 WhatsApp QR/pairing handshake is available.');
         qrcode.generate(update.qr, { small: true });
       }
       if (update.connection === 'open') {
@@ -85,26 +88,43 @@ Keep your session files private. This ID is a reference label, not your login cr
 
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
       if (type !== 'notify') return;
-      for (const msg of messages) {
+      for (const msg of messages || []) {
         if (!msg.message || msg.key.fromMe) continue;
         const jid = msg.key.remoteJid;
-        if (!jid || jid === 'status@broadcast') continue;
+        if (!jid || jid === 'status@broadcast' || jid.endsWith('@broadcast')) continue;
         const sender = msg.key.participant || jid;
-        const body = msg.message.conversation ||
-          msg.message.extendedTextMessage?.text ||
-          msg.message.imageMessage?.caption ||
-          msg.message.videoMessage?.caption || '';
+        let content = msg.message;
+        for (let i = 0; i < 5; i++) {
+          const wrapped = content.ephemeralMessage?.message ||
+            content.viewOnceMessage?.message ||
+            content.viewOnceMessageV2?.message ||
+            content.documentWithCaptionMessage?.message;
+          if (!wrapped) break;
+          content = wrapped;
+        }
+        const body = content.conversation ||
+          content.extendedTextMessage?.text ||
+          content.imageMessage?.caption ||
+          content.videoMessage?.caption ||
+          content.documentMessage?.caption ||
+          content.buttonsResponseMessage?.selectedButtonId ||
+          content.templateButtonReplyMessage?.selectedId ||
+          content.listResponseMessage?.singleSelectReply?.selectedRowId || '';
+        if (!body) continue;
+        console.log('[incoming]', { type, jid, preview: body.slice(0, 80) });
         if (!body.startsWith(cfg.prefix)) continue;
         const [command, ...args] = body.slice(cfg.prefix.length).trim().split(/\s+/);
         if (!command) continue;
+        console.log('[command]', command.toLowerCase(), 'from', sender);
         try {
           await dispatch({ sock, jid, msg, sender, args, command: command.toLowerCase(), start: Date.now() });
         } catch (error) {
           console.error(`[command:${command}]`, error);
-          await sock.sendMessage(jid, { text: '⚠️ Command failed. Check deployment logs.' }, { quoted: msg });
+          try { await sock.sendMessage(jid, { text: '⚠️ Command failed. Check deployment logs.' }, { quoted: msg }); }
+          catch (sendError) { console.error('[command reply failed]', sendError?.message || sendError); }
         }
       }
-    });
+    });;
   } finally {
     starting = false;
   }
