@@ -5,6 +5,7 @@ const { getSessionId } = require('./session');
 const attempts = new Map();
 const WINDOW_MS = 60_000;
 const MAX_ATTEMPTS = 4;
+let pairingInProgress = false;
 
 function send(res, status, data) {
   const body = JSON.stringify(data);
@@ -39,11 +40,11 @@ function limited(ip) {
   entry.count += 1;
   return entry.count > MAX_ATTEMPTS;
 }
-function createServer(getSocket, getAuthState) {
+function createServer(getSocket, getAuthState, isPairingReady) {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && url.pathname === '/health') {
-      return send(res, 200, { ok: true, bot: cfg.name, sessionId: getSessionId(), pairingConfigured: true });
+      return send(res, 200, { ok: true, bot: cfg.name, pairingConfigured: true });
     }
     if (req.method === 'GET' && url.pathname === '/api/status') {
       const sock = getSocket();
@@ -60,17 +61,22 @@ function createServer(getSocket, getAuthState) {
       try { body = await readBody(req); } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
       const phone = String(body.phone || '').replace(/\D/g, '');
       if (!/^\d{8,15}$/.test(phone) || !cfg.ownerNumbers.includes(phone)) {
-        return send(res, 403, { ok: false, error: 'Only the two configured owner numbers can request pairing.' });
+        return send(res, 403, { ok: false, error: 'This number is not enabled for this deployment. Ask the deployment owner to configure OWNER_NUMBERS.' });
       }
       const sock = getSocket();
-      if (!sock) return send(res, 503, { ok: false, error: 'WhatsApp socket is starting. Try again shortly.' });
-      if (getAuthState()?.creds?.registered) return send(res, 409, { ok: false, error: 'This session is already linked. Do not create a second pairing.' });
+      if (!sock) return send(res, 503, { ok: false, error: 'WhatsApp connection is starting. Wait a few seconds and try again.' });
+      if (getAuthState()?.creds?.registered) return send(res, 409, { ok: false, error: 'This WhatsApp session is already linked. The saved session should reconnect automatically.' });
+      if (!isPairingReady?.()) return send(res, 503, { ok: false, error: 'WhatsApp is not ready to issue a pairing code yet. Wait a few seconds, refresh this page, and try again.' });
+      if (pairingInProgress) return send(res, 409, { ok: false, error: 'A pairing request is already being processed. Wait for it to finish.' });
+      pairingInProgress = true;
       try {
         const code = await sock.requestPairingCode(phone);
-        return send(res, 200, { ok: true, code, sessionId: getSessionId(), message: 'Enter this code in WhatsApp Linked Devices on the account you control. Never share it.' });
+        return send(res, 200, { ok: true, code, message: 'On the WhatsApp account for this number, open Linked Devices, choose Link with phone number instead, and enter this code. Keep it private.' });
       } catch (e) {
-        console.error('[pairing] Pairing request failed:', e?.message || 'unknown error');
-        return send(res, 502, { ok: false, error: 'WhatsApp could not issue a pairing code. Check the worker logs and retry.' });
+        console.error('[pairing] Pairing request failed:', e?.output?.statusCode || e?.message || 'unknown error');
+        return send(res, 502, { ok: false, error: 'WhatsApp could not issue a pairing code. Check the Heroku logs. If the error persists, the installed Baileys version may need updating.' });
+      } finally {
+        pairingInProgress = false;
       }
     }
     return send(res, 404, { ok: false, error: 'Not found.' });
