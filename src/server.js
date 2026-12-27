@@ -56,10 +56,6 @@ function createServer(getSocket, getAuthState) {
     if (req.method === 'POST' && url.pathname === '/api/pair') {
       const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').toString().split(',')[0].trim();
       if (limited(ip)) return send(res, 429, { ok: false, error: 'Too many requests. Wait one minute and try again.' });
-      const expected = process.env.PAIR_API_TOKEN || '';
-      if (expected.length < 32) return send(res, 503, { ok: false, error: 'Pairing is not configured. Set a private PAIR_API_TOKEN of at least 32 characters.' });
-      const provided = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-      if (!safeTokenMatch(provided, expected)) return send(res, 401, { ok: false, error: 'Unauthorized.' });
       let body;
       try { body = await readBody(req); } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
       const phone = String(body.phone || '').replace(/\D/g, '');
