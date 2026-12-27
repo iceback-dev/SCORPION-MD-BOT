@@ -1,6 +1,5 @@
 const pino = require('pino');
 const qrcode = require('qrcode-terminal');
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
 const cfg = require('./config');
 const { dispatch } = require('./commands/core');
 const { createServer } = require('./server');
@@ -18,9 +17,13 @@ async function start() {
   if (starting) return;
   starting = true;
   try {
+    const baileys = await import('@whiskeysockets/baileys');
+    const makeWASocket = baileys.default;
+    const { useMultiFileAuthState, DisconnectReason } = baileys;
     const { state, saveCreds } = await useMultiFileAuthState(cfg.sessionDir);
     const sock = makeWASocket({
       auth: state,
+      autoConnect: false,
       logger: pino({ level: process.env.LOG_LEVEL || 'warn' }),
       printQRInTerminal: false,
       markOnlineOnConnect: false,
@@ -103,6 +106,9 @@ Keep your session files private. This ID is a reference label, not your login cr
         }
       }
     });
+
+    // Attach every event listener before opening the WhatsApp transport.
+    await sock.connect();
   } finally {
     starting = false;
   }
