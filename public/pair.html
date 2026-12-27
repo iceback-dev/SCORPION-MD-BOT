@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b16"><title>SCORPION CONNECT</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;background:#070b16;color:#f8fafc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#173d72 0%,#0b1428 42%,#070b16 78%)}
+main{width:min(100%,460px);border:1px solid #29446b;background:#0d1729eF;border-radius:24px;padding:26px;box-shadow:0 24px 80px #0009}
+.brand{text-align:center}.mark{font-size:48px}.brand h1{font-size:23px;letter-spacing:2px;margin:8px 0}.sub{color:#9bb2d1;font-size:13px}
+.pill{display:inline-block;border:1px solid #28568d;color:#8fc5ff;padding:6px 11px;border-radius:30px;font-size:11px;margin-top:12px}
+label{display:block;font-size:13px;color:#c5d4e9;margin:18px 0 7px}input{width:100%;padding:14px;border:1px solid #345074;border-radius:12px;background:#081120;color:white;font-size:15px;outline:none}input:focus{border-color:#60a5fa}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#2563eb,#0ea5e9);font-weight:800;color:white;font-size:15px}
+button:disabled{opacity:.55}.note{font-size:12px;line-height:1.6;color:#9db0c9;margin-top:16px}.result{display:none;margin-top:18px;padding:16px;border:1px solid #315780;border-radius:14px;background:#071326}.code{font-size:26px;letter-spacing:5px;font-weight:800;text-align:center;color:#93c5fd;padding:12px}.status{font-size:13px;color:#c5d4e9;line-height:1.6;overflow-wrap:anywhere}
+footer{text-align:center;color:#7890ae;font-size:11px;margin-top:22px}
+</style></head>
+<body><main>
+<div class="brand"><div class="mark">🦂</div><h1>SCORPION CONNECT</h1><div class="sub">PJAX-TECHNOLOGY · by ICEBACK MASTER TECH</div><span class="pill">OWNER-RESTRICTED PAIRING</span></div>
+<label for="token">Private deployment token</label><input id="token" type="password" autocomplete="off" placeholder="Enter PAIR_API_TOKEN">
+<label for="phone">Owner WhatsApp number (international format)</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="2637XXXXXXXX">
+<button id="submit">GENERATE PAIRING CODE</button>
+<div class="result" id="result"><div class="status" id="message"></div><div class="code" id="code"></div><div class="status" id="session"></div></div>
+<p class="note">Only the configured bot owner numbers are accepted. Use this page only to link a WhatsApp account you own. Keep the pairing code private. This page does not store your token or phone number.</p>
+<footer>SCORPION MD BOT · Secure linking portal</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('submit').addEventListener('click',async()=>{
+ const token=$('token').value.trim(),phone=$('phone').value.replace(/\D/g,'');
+ $('submit').disabled=true;$('submit').textContent='REQUESTING…';$('result').style.display='block';$('code').textContent='';$('message').textContent='Contacting SCORPION securely…';
+ try{
+  const r=await fetch('/api/pair',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify({phone})});
+  const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error(d.error||'Pairing request failed');
+  $('message').textContent=d.message;$('code').textContent=d.code;$('session').textContent='Session: '+d.sessionId;
+ }catch(e){$('message').textContent=e.message;}
+ finally{$('submit').disabled=false;$('submit').textContent='GENERATE PAIRING CODE';}
+});
+</script></body></html>
