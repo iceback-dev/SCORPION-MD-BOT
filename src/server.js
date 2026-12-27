@@ -48,7 +48,7 @@ function createServer(getSocket, getAuthState, isPairingReady) {
     }
     if (req.method === 'GET' && url.pathname === '/api/status') {
       const sock = getSocket();
-      return send(res, 200, { ok: true, bot: cfg.name, owner: cfg.owner, connected: Boolean(sock?.user), registered: Boolean(getAuthState()?.creds?.account || getAuthState()?.creds?.registered) });
+      return send(res, 200, { ok: true, bot: cfg.name, owner: cfg.owner, prefix: cfg.prefix, connected: Boolean(sock?.user), registered: Boolean(getAuthState()?.creds?.account || getAuthState()?.creds?.registered) });
     }
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
