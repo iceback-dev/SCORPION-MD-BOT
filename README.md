@@ -19,7 +19,7 @@ Audio: https://files.catbox.moe/sxnp0p.mp3
 
 ## Hosting
 Heroku: connect this repo, set variables from .env.example in Config Vars, and deploy the worker in Procfile.
-Koyeb: connect the repo and use koyeb.yaml or set a worker with npm install and npm start.
+Koyeb: connect this GitHub repository in the Koyeb dashboard, choose a Worker service, set the build command to npm install and the run command to npm start, then add the environment variables from .env.example. Koyeb supports GitHub-driven service deployments and Worker services; configure the service in the dashboard rather than relying on an unverified manifest.
 
 ## Session warning
 This starter stores Baileys auth in SESSION_DIR. Heroku dyno filesystems are ephemeral, so a restart/redeploy can lose the session. Durable encrypted database or persistent-volume storage is still required for reliable production sessions. Run only one active worker per WhatsApp session.
