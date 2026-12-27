@@ -48,7 +48,7 @@ function createServer(getSocket, getAuthState, isPairingReady) {
     }
     if (req.method === 'GET' && url.pathname === '/api/status') {
       const sock = getSocket();
-      return send(res, 200, { ok: true, bot: cfg.name, owner: cfg.owner, sessionId: getSessionId(), connected: Boolean(sock?.user), registered: Boolean(getAuthState()?.creds?.registered) });
+      return send(res, 200, { ok: true, bot: cfg.name, owner: cfg.owner, connected: Boolean(sock?.user), registered: Boolean(getAuthState()?.creds?.account || getAuthState()?.creds?.registered) });
     }
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
@@ -65,7 +65,7 @@ function createServer(getSocket, getAuthState, isPairingReady) {
       }
       const sock = getSocket();
       if (!sock) return send(res, 503, { ok: false, error: 'WhatsApp connection is starting. Wait a few seconds and try again.' });
-      if (getAuthState()?.creds?.registered) return send(res, 409, { ok: false, error: 'This WhatsApp session is already linked. The saved session should reconnect automatically.' });
+      if (getAuthState()?.creds?.account || getAuthState()?.creds?.registered) return send(res, 409, { ok: false, error: 'This WhatsApp session is already linked. The saved session should reconnect automatically.' });
       if (!isPairingReady?.()) return send(res, 503, { ok: false, error: 'WhatsApp is not ready to issue a pairing code yet. Wait a few seconds, refresh this page, and try again.' });
       if (pairingInProgress) return send(res, 409, { ok: false, error: 'A pairing request is already being processed. Wait for it to finish.' });
       pairingInProgress = true;
