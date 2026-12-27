@@ -1,33 +1,40 @@
-# 🦂 SCORPION MD BOT — Stage 2
+# 🦂 SCORPION MD BOT
 
 **Owner:** ICEBACK MASTER TECH  
-**Brand:** PJAX-TECHNOLOGY
+**Technology brand:** PJAX-TECHNOLOGY
 
-## Pairing portal
-Deploy the app and open its HTTPS root URL. Enter one of the configured owner numbers and generate the code. Then enter it in WhatsApp > Linked Devices > Link a device > Link with phone number.
+[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/iceback-dev/SCORPION-MD-BOT)
 
-No PAIR_API_TOKEN or other deployment secret is required. Pairing requests are restricted to OWNER_NUMBERS and rate-limited by IP. Keep generated pairing codes private.
+## Heroku deployment
+1. Open the Heroku deploy button above.
+2. Sign in to Heroku and choose an app name.
+3. Review the configured environment values and click Deploy.
+4. When the build finishes, open the app URL to reach SCORPION CONNECT.
+5. Enter one of the owner WhatsApp numbers and request a pairing code.
+6. On the phone for that account, open WhatsApp > Linked Devices > Link a device > Link with phone number, then enter the code.
+7. Keep the app's web dyno running. Open the app URL again whenever you need the portal.
 
-## Stage 2 routes
-- GET / — SCORPION CONNECT portal
+No PAIR_API_TOKEN is required. Pairing is restricted to OWNER_NUMBERS and rate-limited by IP. Do not share pairing codes or session files.
+
+## Heroku configuration
+- OWNER_NUMBERS=263717305132,263788848481
+- OWNER_NAME=ICEBACK MASTER TECH
+- BOT_NAME=SCORPION MD BOT
+- PREFIX=.
+- SESSION_DIR=.auth_info
+- BOT_IMAGE_URL=https://files.catbox.moe/lgp3fz.png
+- BOT_SONG_URL=https://files.catbox.moe/sxnp0p.mp3
+
+Heroku's dyno filesystem is ephemeral. This repository currently stores Baileys authentication files locally, so a restart, dyno replacement, or redeploy can require pairing again. This deployment is suitable for an initial test, not a promise of durable WhatsApp sessions. A production-ready session store needs an encrypted external persistence adapter before relying on it.
+
+## Web routes
+- GET / — SCORPION CONNECT pairing page
 - GET /health — health check
-- GET /api/status — connection state and SCORPION session label
+- GET /api/status — bot connection state and SCORPION session label
 - POST /api/pair — owner-number-restricted pairing code request
 
-## Environment variables
-- OWNER_NUMBERS=263717305132,263788848481
-- SESSION_DIR=/data/scorpion-session
-- PORT=3000 (or the port assigned by the host)
-- PUBLIC_BASE_URL=your deployed HTTPS URL
-
-## Heroku
-The Procfile starts the web process. Connect this repository and deploy; no pairing token is required. Heroku dyno filesystems are ephemeral, so local Baileys auth files can be lost on restart/redeploy. Reliable persistence requires an external persistent auth-state store. Run only one process for one WhatsApp session.
-
-## Koyeb
-Create a Web Service from this GitHub repository, build with npm install, run with npm start, and expose the PORT as an HTTP port. Attach a persistent volume mounted at /data and set SESSION_DIR=/data/scorpion-session. Use one instance per WhatsApp session.
-
-## Session identifier and security
-A random SCORPION-prefixed session label is generated and saved beside the Baileys auth state. It is an identifier, not an authentication secret. Baileys auth files are not encrypted by this stage; restrict filesystem access and backups. The pairing endpoint does not require a token, but it only accepts configured owner numbers and has basic IP rate limiting.
-
-## Commands
+## Current command set
 .menu, .tagmenu, .fullmenu, .help, .ping, .alive, .runtime, .owner, .botinfo, .aboutowner, .ai, .ask, .groupinfo, .tagall, .hidetag, .pair, .restart
+
+## Safety and operation
+Use only a WhatsApp account you own or are authorized to link. Keep pairing codes and Baileys auth files private. The bot uses the unofficial Baileys WhatsApp Web interface; WhatsApp may change compatibility or apply its platform rules.
