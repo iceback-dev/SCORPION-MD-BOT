@@ -54,15 +54,19 @@ async function start() {
         console.log(`🦂 ${cfg.name} connected. Session: ${getSessionId()}`);
         if (!sessionNoticeSent && sock.user?.id) {
           try {
-            await sock.sendMessage(sock.user.id, { text: `🦂 SCORPION MD BOT
+            const userId = String(sock.user.id);
+            const ownJid = userId.includes('@')
+              ? userId.split(':')[0] + '@' + userId.split('@').pop()
+              : userId.split(':')[0] + '@s.whatsapp.net';
+            await sock.sendMessage(ownJid, { text: `🦂 SCORPION MD BOT
 
 ✅ WhatsApp linked successfully.
-🔐 Session ID: ${getSessionId()}
+🆔 Session reference: ${getSessionId()}
 
 👑 Owner: ${cfg.owner}
 ⚙️ Powered by PJAX-TECHNOLOGY
 
-Keep your session files private. This ID is a reference label, not your login credentials.` });
+This is a reference label only, not your WhatsApp login credentials. Never share your private authentication files or pairing codes.` });
             sessionNoticeSent = true;
           } catch (error) {
             console.error('[session notice] Could not send session ID:', error?.message || 'unknown error');
