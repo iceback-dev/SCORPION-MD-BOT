@@ -20,7 +20,7 @@
     },
     "SESSION_DIR": {
       "description": "Persistent session directory if provided by your storage setup",
-      "value": "/data/scorpion-session"
+      "value": ".auth_info"
     },
     "BOT_IMAGE_URL": {
       "description": "Menu image URL",
