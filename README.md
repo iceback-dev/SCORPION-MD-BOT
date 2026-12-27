@@ -1,28 +1,35 @@
-# 🦂 SCORPION MD BOT
+# 🦂 SCORPION MD BOT — Stage 2
 
-**Bot:** SCORPION MD BOT  
 **Owner:** ICEBACK MASTER TECH  
-**Technology brand:** PJAX-TECHNOLOGY
+**Brand:** PJAX-TECHNOLOGY
 
-A WhatsApp multi-device starter with a Sila-MD-inspired category menu, image/audio menu media, PJAX owner contact card, command router, and Heroku/Koyeb deployment manifests.
+## Pairing portal
+Open the deployed app's HTTPS root URL. Enter the private PAIR_API_TOKEN and one of the configured owner numbers. Generate the code, then enter it in WhatsApp > Linked Devices > Link a device > Link with phone number.
 
-## Starter commands
-.menu, .help, .ping, .alive, .runtime, .owner, .botinfo, .aboutowner, .ai, .ask, .groupinfo, .tagall, .hidetag, .pair, .restart
+The API only accepts OWNER_NUMBERS, requires a bearer token of at least 32 characters, applies IP throttling, and never returns QR codes. Never publish the token or pairing code.
 
-## Setup
-Use Node.js 20+. Run npm install, copy .env.example to .env, set owner numbers, then run npm start and scan the QR using an account you own.
+## Stage 2 routes
+- GET / — SCORPION CONNECT portal
+- GET /health — health check
+- GET /api/status — connection state and SCORPION session label
+- POST /api/pair — owner-only pairing code request
 
-## Menu media
-Image: https://files.catbox.moe/lgp3fz.png  
-Audio: https://files.catbox.moe/sxnp0p.mp3  
-.menu sends the image/menu followed by the audio.
+## Environment variables
+Set these in your host dashboard:
+- OWNER_NUMBERS=263717305132,263788848481
+- PAIR_API_TOKEN=a unique random secret of at least 32 characters
+- SESSION_DIR=/data/scorpion-session
+- PORT=3000 (or the port assigned by the host)
+- PUBLIC_BASE_URL=your deployed HTTPS URL
 
-## Hosting
-Heroku: connect this repo, set variables from .env.example in Config Vars, and deploy the worker in Procfile.
-Koyeb: connect this GitHub repository in the Koyeb dashboard, choose a Worker service, set the build command to npm install and the run command to npm start, then add the environment variables from .env.example. Koyeb supports GitHub-driven service deployments and Worker services; configure the service in the dashboard rather than relying on an unverified manifest.
+## Heroku
+The Procfile starts a web process. Add Config Vars in Heroku. Heroku dyno filesystems are ephemeral, so the current local Baileys auth files and SCORPION session label can be lost on restart/redeploy. This release does not claim durable Heroku sessions. A separately implemented encrypted external auth-state adapter is required for reliable persistence. Run one process per WhatsApp session.
 
-## Session warning
-This starter stores Baileys auth in SESSION_DIR. Heroku dyno filesystems are ephemeral, so a restart/redeploy can lose the session. Durable encrypted database or persistent-volume storage is still required for reliable production sessions. Run only one active worker per WhatsApp session.
+## Koyeb
+Create a Web Service from this GitHub repository, build with npm install, run with npm start, and expose the PORT as an HTTP port. Attach a persistent volume mounted at /data and set SESSION_DIR=/data/scorpion-session. Use one instance for each WhatsApp session.
 
-## Security and attribution
-Never commit .env, session files, pairing codes, or API keys. Pair only accounts you own or administer. The menu layout is a fresh implementation inspired by the supplied reference. If third-party source code is incorporated later, preserve its license and notices; this project does not hide another author's work.
+## Session identifier and security
+A random SCORPION-XXXX-XXXX-XXXX session label is generated once and saved beside the Baileys auth state. It is an identifier, not the authentication secret. The Baileys auth files are not encrypted by this stage; restrict filesystem access and backups. Do not share session files, pairing codes, or API tokens.
+
+## Commands
+.menu, .tagmenu, .fullmenu, .help, .ping, .alive, .runtime, .owner, .botinfo, .aboutowner, .ai, .ask, .groupinfo, .tagall, .hidetag, .pair, .restart

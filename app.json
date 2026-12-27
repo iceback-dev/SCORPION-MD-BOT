@@ -1,13 +1,44 @@
 {
-  "name":"scorpion-md-bot",
-  "description":"SCORPION MD BOT by ICEBACK MASTER TECH",
-  "repository":"https://github.com/iceback-dev/SCORPION-MD-BOT",
-  "keywords":["whatsapp","baileys","bot","scorpion"],
-  "env":{
-    "OWNER_NUMBERS":{"description":"Comma-separated owner WhatsApp numbers","value":"263717305132,263788848481"},
-    "PREFIX":{"description":"Command prefix","value":"."},
-    "BOT_IMAGE_URL":{"description":"Menu image URL","value":"https://files.catbox.moe/lgp3fz.png"},
-    "BOT_SONG_URL":{"description":"Menu audio URL","value":"https://files.catbox.moe/sxnp0p.mp3"}
+  "name": "scorpion-md-bot",
+  "description": "SCORPION MD BOT by ICEBACK MASTER TECH",
+  "repository": "https://github.com/iceback-dev/SCORPION-MD-BOT",
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "bot",
+    "scorpion",
+    "pjax-technology"
+  ],
+  "env": {
+    "OWNER_NUMBERS": {
+      "description": "Comma-separated authorized owner numbers",
+      "value": "263717305132,263788848481"
+    },
+    "PREFIX": {
+      "description": "Command prefix",
+      "value": "."
+    },
+    "PAIR_API_TOKEN": {
+      "description": "Private random secret, at least 32 characters. Set privately in Heroku.",
+      "required": true
+    },
+    "SESSION_DIR": {
+      "description": "Persistent session directory if provided by your storage setup",
+      "value": "/data/scorpion-session"
+    },
+    "BOT_IMAGE_URL": {
+      "description": "Menu image URL",
+      "value": "https://files.catbox.moe/lgp3fz.png"
+    },
+    "BOT_SONG_URL": {
+      "description": "Menu audio URL",
+      "value": "https://files.catbox.moe/sxnp0p.mp3"
+    }
   },
-  "formation":{"worker":{"quantity":1,"size":"basic"}}
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  }
 }
