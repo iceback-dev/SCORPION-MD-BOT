@@ -15,11 +15,11 @@ button:disabled{opacity:.55}.note{font-size:12px;line-height:1.6;color:#9db0c9;m
 footer{text-align:center;color:#7890ae;font-size:11px;margin-top:22px}
 </style></head>
 <body><main>
-<div class="brand"><div class="mark">🦂</div><h1>SCORPION CONNECT</h1><div class="sub">PJAX-TECHNOLOGY · by ICEBACK MASTER TECH</div><span class="pill">OWNER-RESTRICTED PAIRING</span></div>
-<label for="phone">Owner WhatsApp number (international format)</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="2637XXXXXXXX">
+<div class="brand"><div class="mark">🦂</div><h1>SCORPION CONNECT</h1><div class="sub">PJAX-TECHNOLOGY · by ICEBACK MASTER TECH</div><span class="pill">PAIRING PORTAL</span></div>
+<label for="phone">WhatsApp number for this deployment (international format)</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="2637XXXXXXXX">
 <button id="submit">GENERATE PAIRING CODE</button>
 <div class="result" id="result"><div class="status" id="message"></div><div class="code" id="code"></div><div class="status" id="session"></div></div>
-<p class="note">Only the configured owner numbers are accepted. Use this page only to link a WhatsApp account you own. Keep the pairing code private.</p>
+<p class="note">Enter the WhatsApp number configured for this deployment. Only link an account you own or are authorized to manage. Keep the pairing code private.</p>
 <footer>SCORPION MD BOT · Secure linking portal</footer>
 </main>
 <script>
@@ -31,7 +31,7 @@ $('submit').addEventListener('click',async()=>{
   const r=await fetch('/api/pair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({phone})});
   const d=await r.json();
   if(!r.ok||!d.ok)throw new Error(d.error||'Pairing request failed');
-  $('message').textContent=d.message;$('code').textContent=d.code;$('session').textContent='Session: '+d.sessionId;
+  $('message').textContent=d.message;$('code').textContent=d.code;$('session').textContent='After WhatsApp confirms the link, SCORPION will send your session ID to the linked WhatsApp chat.';
  }catch(e){$('message').textContent=e.message;}
  finally{$('submit').disabled=false;$('submit').textContent='GENERATE PAIRING CODE';}
 });
