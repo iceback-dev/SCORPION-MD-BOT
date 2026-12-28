@@ -31,9 +31,20 @@ function menuText() {
 }
 async function sendMenu(sock, jid, quoted) {
   const caption = menuText();
-  try { await sock.sendMessage(jid, { image: { url: cfg.image }, caption }, { quoted }); }
-  catch { await sock.sendMessage(jid, { text: caption }, { quoted }); }
-  try { await sock.sendMessage(jid, { audio: { url: cfg.song }, mimetype: 'audio/mpeg', ptt: false }); }
-  catch (error) { console.error('[menu audio]', error.message); }
+  // Send the text menu first so a slow or unavailable media host cannot block .menu.
+  await sock.sendMessage(jid, { text: caption }, { quoted });
+  try {
+    await sock.sendMessage(jid, {
+      image: { url: cfg.image },
+      caption: '🦂 SCORPION MD BOT • PJAX-TECHNOLOGY'
+    });
+  } catch (error) {
+    console.error('[menu image unavailable]', error?.message || error);
+  }
+  try {
+    await sock.sendMessage(jid, { audio: { url: cfg.song }, mimetype: 'audio/mpeg', ptt: false });
+  } catch (error) {
+    console.error('[menu audio unavailable]', error?.message || error);
+  }
 }
 module.exports = { sendMenu, menuText };
