@@ -99,7 +99,7 @@ add('news', 'Search current headlines: .news topic (requires NEWS_API_KEY)', asy
   if (!q) return reply(c, 'Usage: ' + cfg.prefix + 'news topic');
   const key = process.env.NEWS_API_KEY;
   if (!key) return reply(c, '📰 News provider is not configured. Add NEWS_API_KEY privately in Heroku Config Vars.');
-  const d = await json('https://newsapi.org/v2/everything?q=' + encodeURIComponent(q) + '&pageSize=5&sortBy=publishedAt&language=en&apiKey=' + encodeURIComponent(key));
+  const d = await json('https://newsapi.org/v2/everything?q=' + encodeURIComponent(q) + '&pageSize=5&sortBy=publishedAt&language=en', { 'X-Api-Key': key });
   const lines = (d.articles || []).map((x, i) => (i + 1) + '. ' + x.title + '\n' + (x.source?.name || 'News source') + ' • ' + (x.url || ''));
   await reply(c, '📰 NEWS RESULTS\n' + (lines.join('\n\n') || 'No articles found.'));
 });
@@ -109,7 +109,7 @@ add('movie', 'Search movie information: .movie title (requires TMDB_API_KEY)', a
   if (!q) return reply(c, 'Usage: ' + cfg.prefix + 'movie title');
   const key = process.env.TMDB_API_KEY;
   if (!key) return reply(c, '🎬 Movie provider is not configured. Add TMDB_API_KEY privately in Heroku Config Vars.');
-  const d = await json('https://api.themoviedb.org/3/search/movie?query=' + encodeURIComponent(q) + '&include_adult=false&language=en-US&page=1', { Authorization: 'Bearer ' + key });
+  const d = await json('https://api.themoviedb.org/3/search/movie?query=' + encodeURIComponent(q) + '&include_adult=false&language=en-US&page=1&api_key=' + encodeURIComponent(key));
   const lines = (d.results || []).slice(0, 5).map((x, i) => (i + 1) + '. ' + x.title + ' (' + (x.release_date || 'date unknown') + ')\n' + (x.overview || 'No summary available.'));
   await reply(c, '🎬 MOVIE SEARCH\n' + (lines.join('\n\n') || 'No results found.'));
 });
@@ -121,12 +121,7 @@ add('ai', 'Ask the configured AI provider: .ai your question', async c => {
   if (!key) return reply(c, '🤖 AI provider is not configured. Add AI_API_KEY privately in Heroku Config Vars.');
   const base = (process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
   const model = process.env.AI_MODEL || 'gpt-4o-mini';
-  const d = await json(base + '/chat/completions', {
-    'content-type': 'application/json',
-    Authorization: 'Bearer ' + key,
-    // The request body is supplied below by the provider-specific fetch call.
-  }).catch(() => null);
-  // Use a direct POST so provider errors can be handled without exposing credentials.
+  // Use a direct POST; credentials are read only from private deployment settings.
   const response = await fetch(base + '/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + key },
