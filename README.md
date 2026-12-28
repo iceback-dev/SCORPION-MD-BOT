@@ -43,6 +43,12 @@ Heroku's dyno filesystem is ephemeral. This repository currently stores Baileys 
 - GET /api/status — bot connection state and SCORPION session label
 - POST /api/pair — owner-number-restricted pairing code request
 
+## Sila-inspired commands and providers
+
+This project includes an original compatible command pack inspired by common features in the public Sila MD project. It is not a wholesale copy of another bot. Added commands include `.providers`, `.provider`, `.github`, `.githubrepo`, `.npm`, `.npmsearch`, `.news`, `.movie`, `.getimage`, `.ginfo`, and `.jid`. The existing `.ai` and `.ask` commands now use an optional OpenAI-compatible provider.
+
+Provider services include Open-Meteo, Wikipedia, DictionaryAPI, Frankfurter, MyMemory, Official Joke API, ZenQuotes, UselessFacts, GitHub REST, npm Registry, Wikimedia Commons, QRServer, and optional AI, NewsAPI, and TMDB integrations. Optional keys must be added privately as Heroku Config Vars: `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `NEWS_API_KEY`, and `TMDB_API_KEY`. Never put credentials in chat or commit them to GitHub.
+
 ## Current command set
 .menu, .tagmenu, .fullmenu, .help, .ping, .alive, .runtime, .owner, .botinfo, .aboutowner, .ai, .ask, .groupinfo, .tagall, .hidetag, .pair, .restart
 
