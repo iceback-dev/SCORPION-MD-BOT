@@ -13,6 +13,36 @@ let starting = false;
 let pairingReady = false;
 let sessionNoticeSent = false;
 
+function unwrapMessage(message) {
+  let content = message || {};
+  for (let i = 0; i < 8; i++) {
+    const wrapped = content.ephemeralMessage?.message ||
+      content.viewOnceMessage?.message ||
+      content.viewOnceMessageV2?.message ||
+      content.viewOnceMessageV2Extension?.message ||
+      content.documentWithCaptionMessage?.message ||
+      content.editedMessage?.message;
+    if (!wrapped) break;
+    content = wrapped;
+  }
+  return content;
+}
+
+function extractText(message) {
+  const content = unwrapMessage(message);
+  return content.conversation ||
+    content.extendedTextMessage?.text ||
+    content.imageMessage?.caption ||
+    content.videoMessage?.caption ||
+    content.documentMessage?.caption ||
+    content.buttonsResponseMessage?.selectedButtonId ||
+    content.templateButtonReplyMessage?.selectedId ||
+    content.listResponseMessage?.singleSelectReply?.selectedRowId ||
+    content.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson ||
+    content.pollCreationMessage?.name ||
+    '';
+}
+
 async function start() {
   if (starting) return;
   starting = true;
@@ -76,6 +106,7 @@ This is a reference label only, not your WhatsApp login credentials. Never share
       if (update.connection === 'close') {
         pairingReady = false;
         const code = update.lastDisconnect?.error?.output?.statusCode;
+        console.error('[connection] WhatsApp socket closed; status:', code || 'unknown');
         currentSocket = null;
         if (code === DisconnectReason.loggedOut) {
           console.error('WhatsApp session logged out. Remove the old auth state before pairing again.');
@@ -97,35 +128,23 @@ This is a reference label only, not your WhatsApp login credentials. Never share
         const jid = msg.key.remoteJid;
         if (!jid || jid === 'status@broadcast' || jid.endsWith('@broadcast')) continue;
         const sender = msg.key.participant || jid;
-        let content = msg.message;
-        for (let i = 0; i < 5; i++) {
-          const wrapped = content.ephemeralMessage?.message ||
-            content.viewOnceMessage?.message ||
-            content.viewOnceMessageV2?.message ||
-            content.documentWithCaptionMessage?.message;
-          if (!wrapped) break;
-          content = wrapped;
-        }
-        const body = content.conversation ||
-          content.extendedTextMessage?.text ||
-          content.imageMessage?.caption ||
-          content.videoMessage?.caption ||
-          content.documentMessage?.caption ||
-          content.buttonsResponseMessage?.selectedButtonId ||
-          content.templateButtonReplyMessage?.selectedId ||
-          content.listResponseMessage?.singleSelectReply?.selectedRowId || '';
+        const body = String(extractText(msg.message) || '').trim();
         if (!body) continue;
-        console.log('[incoming]', { type, jid, preview: body.slice(0, 80) });
         if (!body.startsWith(cfg.prefix)) continue;
-        const [command, ...args] = body.slice(cfg.prefix.length).trim().split(/\s+/);
+        const commandLine = body.slice(cfg.prefix.length).trim();
+        if (!commandLine) continue;
+        const [command, ...args] = commandLine.split(/\s+/);
         if (!command) continue;
-        console.log('[command]', command.toLowerCase(), 'from', sender);
+        console.log('[command received]', command.toLowerCase(), 'chat:', jid, 'sender:', sender);
         try {
           await dispatch({ sock, jid, msg, sender, args, command: command.toLowerCase(), start: Date.now() });
         } catch (error) {
-          console.error(`[command:${command}]`, error);
-          try { await sock.sendMessage(jid, { text: '⚠️ Command failed. Check deployment logs.' }, { quoted: msg }); }
-          catch (sendError) { console.error('[command reply failed]', sendError?.message || sendError); }
+          console.error(`[command:${command}]`, error?.stack || error);
+          try {
+            await sock.sendMessage(jid, { text: '⚠️ Command failed while processing. Please try again shortly.' }, { quoted: msg });
+          } catch (sendError) {
+            console.error('[command reply failed]', sendError?.message || sendError);
+          }
         }
       }
     });
