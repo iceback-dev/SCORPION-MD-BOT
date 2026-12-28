@@ -239,6 +239,9 @@ add('restart', 'Restart the bot process', async c => {
   setTimeout(() => process.exit(0), 1000);
 }, true);
 
+// Register the compatible Sila-inspired command pack without replacing core pairing logic.
+Object.assign(commands, require('./sila'));
+
 async function dispatch(c) {
   const item = commands[c.command];
   if (!item) return;
