@@ -124,10 +124,18 @@ This is a reference label only, not your WhatsApp login credentials. Never share
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
       if (type !== 'notify') return;
       for (const msg of messages || []) {
-        if (!msg.message || msg.key.fromMe) continue;
+        if (!msg.message) continue;
         const jid = msg.key.remoteJid;
         if (!jid || jid === 'status@broadcast' || jid.endsWith('@broadcast')) continue;
-        const sender = msg.key.participant || jid;
+        // Allow commands sent by the linked WhatsApp account itself.
+        // Baileys marks those messages as fromMe; resolve the real sender as the linked account.
+        const linkedUserId = String(sock.user?.id || '');
+        const linkedSender = linkedUserId
+          ? (linkedUserId.includes('@')
+              ? linkedUserId.split(':')[0] + '@' + linkedUserId.split('@').pop()
+              : linkedUserId.split(':')[0] + '@s.whatsapp.net')
+          : jid;
+        const sender = msg.key.fromMe ? linkedSender : (msg.key.participant || jid);
         const body = String(extractText(msg.message) || '').trim();
         if (!body) continue;
         if (!body.startsWith(cfg.prefix)) continue;
