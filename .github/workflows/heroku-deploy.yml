@@ -1,0 +1,40 @@
+name: Deploy SCORPION to Heroku
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies and validate
+        run: |
+          npm install --no-audit --no-fund
+          npm run check
+
+      - name: Deploy to Heroku
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          HEROKU_APP_NAME: ${{ secrets.HEROKU_APP_NAME }}
+        run: |
+          if [ -z "$HEROKU_API_KEY" ] || [ -z "$HEROKU_APP_NAME" ]; then
+            echo "Missing HEROKU_API_KEY or HEROKU_APP_NAME GitHub Actions secret."
+            exit 1
+          fi
+          AUTH="$(printf 'heroku:%s' "$HEROKU_API_KEY" | base64 -w 0)"
+          git -c http.extraheader="Authorization: Basic $AUTH" \
+            push "https://git.heroku.com/$HEROKU_APP_NAME.git" HEAD:main
