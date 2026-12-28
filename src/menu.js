@@ -5,6 +5,7 @@ const groups = {
   '🧠 AI & INFO': ['ai', 'ask', 'about', 'creator', 'aboutowner', 'botinfo', 'repo', 'pjax', 'projects', 'socialboost', 'marketplace'],
   '⚡ GENERAL': ['menu', 'allmenu', 'tagmenu', 'fullmenu', 'help', 'listcmd', 'ping', 'alive', 'runtime', 'time', 'date', 'owner', 'calc', 'qr', 'shortlink'],
   '🌐 SEARCH & TOOLS': ['wiki', 'define', 'weather', 'currency', 'translate'],
+  '🧰 SILA TECH & PROVIDERS': ['providers', 'provider', 'github', 'githubrepo', 'npm', 'npmsearch', 'news', 'movie', 'ai', 'ask', 'getimage', 'ginfo', 'jid'],
   '🎉 FUN': ['joke', 'quote', 'fact'],
   '👥 GROUP': ['groupinfo', 'admins', 'tagall', 'hidetag', 'poll', 'promote', 'demote', 'kick', 'open', 'close', 'setsubject', 'setdesc'],
   '🔐 OWNER': ['ownerstatus', 'pair', 'restart']
