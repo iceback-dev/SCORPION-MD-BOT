@@ -181,7 +181,7 @@ add('audiosticker', 'Reply to a picture or video: send a sticker-style image, th
       await c.sock.sendMessage(c.jid, {
         video: videoBuffer,
         mimetype: video.mimetype || 'video/mp4',
-        caption: '🔊 Original video audio • Tap play to hear it\\n🦂 SCORPION MD BOT'
+        caption: '🔊 Original video audio • Tap play to hear it\n🦂 SCORPION MD BOT'
       }, { quoted: c.msg });
       if (!stickerSource?.length) {
         await reply(c, 'ℹ️ WhatsApp did not provide a video thumbnail, so I sent the playable video with sound only.');
