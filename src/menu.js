@@ -7,7 +7,7 @@ const groups = {
   '🌐 SEARCH & TOOLS': ['wiki', 'define', 'weather', 'currency', 'translate'],
   '🧰 SILA TECH & PROVIDERS': ['providers', 'provider', 'github', 'githubrepo', 'npm', 'npmsearch', 'news', 'movie', 'getimage', 'ginfo', 'jid'],
   '🎉 FUN': ['joke', 'quote', 'fact'],
-  '🎬 MEDIA': ['audiosticker'],
+  '🎬 MEDIA': ['vv', 'audiosticker'],
   '👥 GROUP': ['groupinfo', 'admins', 'tagall', 'hidetag', 'poll', 'promote', 'demote', 'kick', 'open', 'close', 'setsubject', 'setdesc'],
   '🔐 OWNER': ['ownerstatus', 'pair', 'restart']
 };
